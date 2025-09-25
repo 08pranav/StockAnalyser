@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Analysis Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+
+        .input-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .input-group:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .input-group h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group h3 i {
+            color: #667eea;
+        }
+
+        .stock-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .stock-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .category-selector {
+            margin-bottom: 15px;
+        }
+
+        .category-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .category-btn {
+            padding: 8px 16px;
+            border: 2px solid #e9ecef;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .category-btn:hover,
+        .category-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .stock-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .stock-option {
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            background: white;
+        }
+
+        .stock-option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .stock-option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .stock-symbol {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .stock-name {
+            font-size: 11px;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .control-group label {
+            font-weight: 500;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        select {
+            padding: 10px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .analyze-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .analyze-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .results-section {
+            margin-top: 30px;
+        }
+
+        .stock-info {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            display: none;
+        }
+
+        .stock-info h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .info-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .info-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            text-align: center;
+            display: none;
+        }
+
+        .chart-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .stats-container {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 25px;
+            display: none;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .stat-values {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #c33;
+            display: none;
+        }
+
+        .success {
+            background: #efe;
+            color: #363;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #363;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .input-section {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .main-card {
+                padding: 20px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-chart-line"></i> Stock Analysis Dashboard</h1>
+            <p>Analyze stock market data with beautiful visualizations</p>
+        </div>
+
+        <div class="main-card">
+            <div class="input-section">
+                <!-- Manual Input Section -->
+                <div class="input-group">
+                    <h3><i class="fas fa-keyboard"></i> Enter Stock Ticker</h3>
+                    <input type="text" id="manualTicker" class="stock-input" 
+                           placeholder="e.g., AAPL, GOOGL, VBL.NS" maxlength="15">
+                    <small style="color: #666; margin-top: 10px; display: block;">
+                        Enter any valid stock ticker symbol<br>
+                        <strong>For Indian stocks:</strong> Add .NS (NSE) or .BO (BSE) suffix<br>
+                        <em>Example: VBL.NS, TCS.NS, INFY.NS</em>
+                    </small>
+                </div>
+
+                <!-- Popular Stocks Section -->
+                <div class="input-group">
+                    <h3><i class="fas fa-star"></i> Popular Stocks</h3>
+                    <div class="category-selector">
+                        <div class="category-buttons">
+                            {% for category in popular_stocks.keys() %}
+                            <button class="category-btn {% if loop.first %}active{% endif %}" 
+                                    data-category="{{ category }}">{{ category }}</button>
+                            {% endfor %}
+                        </div>
+                        <div class="stock-grid" id="stockGrid">
+                            <!-- Stocks will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="control-group">
+                    <label>Time Period</label>
+                    <select id="timePeriod">
+                        <option value="1mo">1 Month</option>
+                        <option value="3mo">3 Months</option>
+                        <option value="6mo">6 Months</option>
+                        <option value="1y" selected>1 Year</option>
+                        <option value="2y">2 Years</option>
+                        <option value="5y">5 Years</option>
+                        <option value="max">Maximum</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label>Chart Type</label>
+                    <select id="chartType">
+                        <option value="closing" selected>Closing Price</option>
+                        <option value="ohlc">OHLC + Volume</option>
+                        <option value="volatility">Volatility Analysis</option>
+                    </select>
+                </div>
+
+                <button class="analyze-btn" id="analyzeBtn">
+                    <i class="fas fa-chart-bar"></i> Analyze Stock
+                </button>
+            </div>
+
+            <div class="error" id="errorMessage"></div>
+            <div class="success" id="successMessage"></div>
+            
+            <div class="loading" id="loadingIndicator">
+                <div class="spinner"></div>
+                <p id="loadingMessage">Fetching stock data and generating analysis...</p>
+            </div>
+
+            <div class="results-section">
+                <div class="stock-info" id="stockInfo">
+                    <h3><i class="fas fa-info-circle"></i> Stock Information</h3>
+                    <div class="info-grid" id="infoGrid">
+                        <!-- Stock information will be populated here -->
+                    </div>
+                </div>
+
+                <div class="chart-container" id="chartContainer">
+                    <img id="stockChart" alt="Stock Chart">
+                </div>
+
+                <div class="stats-container" id="statsContainer">
+                    <h3><i class="fas fa-calculator"></i> Statistical Summary</h3>
+                    <div class="stats-grid" id="statsGrid">
+                        <!-- Statistics will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Popular stocks data from backend
+        const popularStocks = {{ popular_stocks | tojson }};
+        let selectedTicker = '';
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCategoryButtons();
+            showCategory('Technology'); // Show Technology stocks by default
+            setupEventListeners();
+        });
+
+        function initializeCategoryButtons() {
+            const categoryButtons = document.querySelectorAll('.category-btn');
+            categoryButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Update active button
+                    categoryButtons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show stocks for this category
+                    showCategory(this.dataset.category);
+                });
+            });
+        }
+
+        function showCategory(category) {
+            const stockGrid = document.getElementById('stockGrid');
+            const stocks = popularStocks[category];
+            
+            stockGrid.innerHTML = '';
+            
+            for (const [symbol, name] of Object.entries(stocks)) {
+                const stockDiv = document.createElement('div');
+                stockDiv.className = 'stock-option';
+                stockDiv.dataset.symbol = symbol;
+                stockDiv.innerHTML = `
+                    <div class="stock-symbol">${symbol}</div>
+                    <div class="stock-name">${name}</div>
+                `;
+                
+                stockDiv.addEventListener('click', function() {
+                    selectStock(symbol);
+                });
+                
+                stockGrid.appendChild(stockDiv);
+            }
+        }
+
+        function selectStock(symbol) {
+            // Clear manual input
+            document.getElementById('manualTicker').value = '';
+            
+            // Update selected stock in grid
+            document.querySelectorAll('.stock-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            document.querySelector(`[data-symbol="${symbol}"]`).classList.add('selected');
+            
+            selectedTicker = symbol;
+            showSuccess(`Selected ${symbol} for analysis`);
+        }
+
+        function setupEventListeners() {
+            const manualTicker = document.getElementById('manualTicker');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+
+            manualTicker.addEventListener('input', function() {
+                // Clear selected stock from grid
+                document.querySelectorAll('.stock-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                selectedTicker = this.value.trim().toUpperCase();
+            });
+
+            analyzeBtn.addEventListener('click', analyzeStock);
+        }
+
+        async function analyzeStock() {
+            const ticker = selectedTicker || document.getElementById('manualTicker').value.trim();
+            const period = document.getElementById('timePeriod').value;
+            const chartType = document.getElementById('chartType').value;
+
+            if (!ticker) {
+                showError('Please enter a stock ticker or select from popular stocks');
+                return;
+            }
+
+            showLoading(true, `Analyzing ${ticker.toUpperCase()}...`);
+            hideMessages();
+            
+            // Hide previous results while loading new ones
+            hideResults();
+
+            try {
+                // Get analysis first (this includes auto-correction logic)
+                showLoading(true, `Fetching historical data for ${ticker.toUpperCase()}...`);
+                const analysisResponse = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        ticker: ticker,
+                        period: period,
+                        chartType: chartType
+                    })
+                });
+
+                const analysisData = await analysisResponse.json();
+
+                if (analysisData.success) {
+                    // Use the corrected ticker if available
+                    const finalTicker = analysisData.correctedTicker || ticker;
+                    
+                    // Get fresh stock info for the final ticker
+                    showLoading(true, `Loading company information for ${finalTicker}...`);
+                    const infoResponse = await fetch(`/api/stock-info/${finalTicker}`);
+                    const infoData = await infoResponse.json();
+
+                    if (infoData.success) {
+                        displayStockInfo(finalTicker, infoData.data);
+                    }
+
+                    // Display charts and stats
+                    displayChart(analysisData.chart);
+                    displayStats(analysisData.stats);
+                    
+                    let successMessage = `Analysis complete for ${finalTicker}! Found ${analysisData.dataPoints} data points.`;
+                    if (analysisData.correctedTicker) {
+                        successMessage = `${analysisData.message} - Analysis complete! Found ${analysisData.dataPoints} data points.`;
+                    }
+                    showSuccess(successMessage);
+                } else {
+                    showError(analysisData.error || 'Failed to analyze stock');
+                }
+
+            } catch (error) {
+                showError('Network error: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function displayStockInfo(ticker, info) {
+            const stockInfo = document.getElementById('stockInfo');
+            const infoGrid = document.getElementById('infoGrid');
+
+            const formatValue = (value, prefix = '', suffix = '') => {
+                if (value === 'N/A' || value === null || value === undefined) return 'N/A';
+                if (typeof value === 'number') {
+                    if (value > 1000000000) return prefix + (value / 1000000000).toFixed(2) + 'B' + suffix;
+                    if (value > 1000000) return prefix + (value / 1000000).toFixed(2) + 'M' + suffix;
+                    if (value > 1000) return prefix + (value / 1000).toFixed(2) + 'K' + suffix;
+                    return prefix + value.toFixed(2) + suffix;
+                }
+                return prefix + value + suffix;
+            };
+
+            // Update the title to show current ticker
+            const titleElement = stockInfo.querySelector('h3');
+            titleElement.innerHTML = `<i class="fas fa-info-circle"></i> Stock Information - ${ticker}`;
+
+            // Clear and update the info grid
+            infoGrid.innerHTML = `
+                <div class="info-item">
+                    <div class="info-label">Company</div>
+                    <div class="info-value">${info.longName}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Current Price</div>
+                    <div class="info-value">${formatValue(info.currentPrice, '$')}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Market Cap</div>
+                    <div class="info-value">${formatValue(info.marketCap, '$')}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">P/E Ratio</div>
+                    <div class="info-value">${formatValue(info.peRatio)}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">52W High</div>
+                    <div class="info-value">${formatValue(info.fiftyTwoWeekHigh, '$')}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">52W Low</div>
+                    <div class="info-value">${formatValue(info.fiftyTwoWeekLow, '$')}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Sector</div>
+                    <div class="info-value">${info.sector}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Industry</div>
+                    <div class="info-value">${info.industry}</div>
+                </div>
+            `;
+
+            // Force a reflow to ensure the display is updated
+            stockInfo.style.display = 'none';
+            stockInfo.offsetHeight; // Trigger reflow
+            stockInfo.style.display = 'block';
+        }
+
+        function displayChart(chartData) {
+            const chartContainer = document.getElementById('chartContainer');
+            const chartImg = document.getElementById('stockChart');
+
+            chartImg.src = 'data:image/png;base64,' + chartData;
+            chartContainer.style.display = 'block';
+        }
+
+        function displayStats(stats) {
+            const statsContainer = document.getElementById('statsContainer');
+            const statsGrid = document.getElementById('statsGrid');
+
+            statsGrid.innerHTML = '';
+
+            for (const [metric, values] of Object.entries(stats)) {
+                const statCard = document.createElement('div');
+                statCard.className = 'stat-card';
+                statCard.innerHTML = `
+                    <div class="stat-title">${metric}</div>
+                    <div class="stat-values">
+                        <div class="stat-item">
+                            <span>Mean:</span>
+                            <span>$${values.mean}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>Min:</span>
+                            <span>$${values.min}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>Max:</span>
+                            <span>$${values.max}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>Std Dev:</span>
+                            <span>$${values.std}</span>
+                        </div>
+                    </div>
+                `;
+                statsGrid.appendChild(statCard);
+            }
+
+            statsContainer.style.display = 'block';
+        }
+
+        function showLoading(show, message = 'Fetching stock data and generating analysis...') {
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const loadingMessage = document.getElementById('loadingMessage');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            
+            if (show) {
+                loadingMessage.textContent = message;
+                loadingIndicator.style.display = 'block';
+                analyzeBtn.disabled = true;
+                analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+            } else {
+                loadingIndicator.style.display = 'none';
+                analyzeBtn.disabled = false;
+                analyzeBtn.innerHTML = '<i class="fas fa-chart-bar"></i> Analyze Stock';
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+        }
+
+        function hideMessages() {
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        function hideResults() {
+            document.getElementById('stockInfo').style.display = 'none';
+            document.getElementById('chartContainer').style.display = 'none';
+            document.getElementById('statsContainer').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
